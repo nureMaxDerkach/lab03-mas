@@ -1,0 +1,222 @@
+{
+  "R1:team": {
+    "row": {
+      "id": "R1",
+      "system": "team",
+      "tables": 4,
+      "schema_issues": 0,
+      "norm_score": 4,
+      "norm_issues": 1,
+      "index_recs": 5,
+      "drafts": 1,
+      "stop_reason": "approved",
+      "llm_calls": 4,
+      "tokens": 7869,
+      "seconds": 56.82
+    },
+    "blind": {
+      "id": "R1",
+      "system": "team",
+      "request": "Система онлайн-бібліотеки: читачі можуть реєструватися, брати книги на певний термін, повертати їх та залишати відгуки з оцінками.",
+      "blind_report": "# Схема бази даних онлайн-бібліотеки\nМодель даних для онлайн-бібліотеки, що підтримує управління книгами, читачами, їхніми позиками та відгуками.\n\n## Таблиці\n### `readers`\nЗберігає інформацію про зареєстрованих читачів бібліотеки.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `email`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `full_name`: `VARCHAR(255)` (NOT NULL)\n- `registered_at`: `TIMESTAMP` (NOT NULL)\n\n### `books`\nМістить каталог книг, доступних у бібліотеці.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `author`: `VARCHAR(255)` (NOT NULL)\n- `isbn`: `VARCHAR(50)` (UNIQUE, NOT NULL)\n- `total_copies`: `INTEGER` (NOT NULL)\n\n### `loans`\nВідстежує позики книг читачами, терміни видачі та повернення.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `reader_id`: `BIGINT` (NOT NULL)\n- `book_id`: `BIGINT` (NOT NULL)\n- `loan_date`: `TIMESTAMP` (NOT NULL)\n- `due_date`: `TIMESTAMP` (NOT NULL)\n- `return_date`: `TIMESTAMP`\n- **FK**: `reader_id` -> `readers.id` (ON DELETE CASCADE)\n- **FK**: `book_id` -> `books.id` (ON DELETE CASCADE)\n\n### `reviews`\nЗберігає відгуки та оцінки книг, залишені читачами.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `reader_id`: `BIGINT` (NOT NULL)\n- `book_id`: `BIGINT` (NOT NULL)\n- `rating`: `INTEGER` (NOT NULL)\n- `comment`: `TEXT`\n- `created_at`: `TIMESTAMP` (NOT NULL)\n- **FK**: `reader_id` -> `readers.id` (ON DELETE CASCADE)\n- **FK**: `book_id` -> `books.id` (ON DELETE CASCADE)\n\n## Припущення\n- Читач може залишати кілька відгуків на різні книги, але схема не обмежує кількість відгуків на одну й ту саму книгу від одного користувача на рівні унікальності.\n- Поле return_date у таблиці loans є порожнім (NULL), доки книга не буде повернена.\n- Валідація діапазону оцінок (наприклад, від 1 до 5) має виконуватися на рівні логіки додатку або через CHECK-обмеження, які не включені до базової структури.\n\n## Перевірка нормалізації (оцінка 4/5)\nСхема бази даних онлайн-бібліотеки загалом добре спроектована та перебуває на рівні 3NF. Усі основні сутності (readers, books, loans, reviews) розділені коректно, а зв'язки реалізовано через зовнішні ключі. Єдиним потенційним покращенням є винесення авторів у окрему таблицю для підтримки кількох авторів для однієї книги.\n- **books (3NF)**: Атрибут author зберігається в таблиці books як рядок, що потенційно призводить до транзитивної залежності або проблем нормалізації, якщо книга має кількох авторів або якщо потрібно зберігати детальну інформацію про авторів. -> *Винести інформацію про авторів у окрему таблицю authors та зв'язати їх через проміжну таблицю book_authors.*\n\n## Рекомендації щодо індексів\n- **loans(reader_id)** [BTREE]: Прискорює пошук усіх позик конкретного читача та забезпечує ефективне каскадне видалення.\n- **loans(book_id)** [BTREE]: Прискорює пошук історії позик для певної книги.\n- **loans(return_date)** [BTREE]: Допомагає швидко знаходити активні (неповернені) позики, де return_date IS NULL.\n- **reviews(book_id, created_at)** [BTREE]: Оптимізує вибірку відгуків для конкретної книги з сортуванням за часом їх створення.\n- **books(title, author)** [BTREE]: Покращує продуктивність пошуку книг за назвою та авторами в каталозі.\n- *Примітка*: Часті запити на пошук активних позик (де return_date IS NULL) потребують часткових індексів (Partial Indexes) для максимальної продуктивності.\n- *Примітка*: При великій кількості відгуків агрегація середнього рейтингу для таблиці books може стати вузьким місцем, тому варто розглянути кешування рейтингу або використання матеріалізованих уявлень.\n- *Примітка*: Пошук за текстом у колонці comment таблиці reviews при зростанні бази даних потребуватиме повнотекстового пошуку (Full-Text Search / GIN index), оскільки звичайні BTREE-індекси тут не допоможуть."
+    }
+  },
+  "R1:solo": {
+    "row": {
+      "id": "R1",
+      "system": "solo",
+      "tables": 5,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 4,
+      "drafts": 1,
+      "stop_reason": "single call",
+      "llm_calls": 1,
+      "tokens": 2480,
+      "seconds": 10.92
+    },
+    "blind": {
+      "id": "R1",
+      "system": "solo",
+      "request": "Система онлайн-бібліотеки: читачі можуть реєструватися, брати книги на певний термін, повертати їх та залишати відгуки з оцінками.",
+      "blind_report": "# Онлайн-бібліотека\nБаза даних для управління читачами, книгами, видачами та відгуками в онлайн-бібліотеці.\n\n## Таблиці\n### `readers`\nЗберігає інформацію про зареєстрованих читачів бібліотеки\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `email`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `full_name`: `VARCHAR(255)` (NOT NULL)\n- `registered_at`: `TIMESTAMP` (NOT NULL)\n\n### `authors`\nЗберігає інформацію про авторів книг\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `name`: `VARCHAR(255)` (NOT NULL)\n\n### `books`\nЗберігає інформацію про книги в каталозі бібліотеки\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `author_id`: `BIGINT` (NOT NULL)\n- `total_copies`: `INTEGER` (NOT NULL)\n- **FK**: `author_id` -> `authors.id` (ON DELETE RESTRICT)\n\n### `loans`\nФіксує видачі книг читачам та їх повернення\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `reader_id`: `BIGINT` (NOT NULL)\n- `book_id`: `BIGINT` (NOT NULL)\n- `borrowed_at`: `TIMESTAMP` (NOT NULL)\n- `due_date`: `TIMESTAMP` (NOT NULL)\n- `returned_at`: `TIMESTAMP`\n- **FK**: `reader_id` -> `readers.id` (ON DELETE RESTRICT)\n- **FK**: `book_id` -> `books.id` (ON DELETE RESTRICT)\n\n### `reviews`\nМістить відгуки та оцінки книг від читачів\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `reader_id`: `BIGINT` (NOT NULL)\n- `book_id`: `BIGINT` (NOT NULL)\n- `rating`: `INTEGER` (NOT NULL)\n- `comment`: `TEXT`\n- `created_at`: `TIMESTAMP` (NOT NULL)\n- **FK**: `reader_id` -> `readers.id` (ON DELETE CASCADE)\n- **FK**: `book_id` -> `books.id` (ON DELETE CASCADE)\n\n## Припущення\n- Одна книга може мати лише одного автора для спрощення моделі (або таблиця authors репрезентує основну сутність).\n- Читач може залишати лише один відгук на конкретну книгу (може бути обмежено унікальним індексом за потреби).\n- Кількість примірників книг (total_copies) контролюється на рівні бізнес-логіки додатка через перевірку активних видач.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема повністю відповідає вимогам третьої нормальної форми (3NF), не містить транзитивних залежностей чи дублювання даних.\n\n## Рекомендації щодо індексів\n- **readers(email)** [UNIQUE]: Забезпечує швидкий пошук читача за унікальною електронною поштою під час аутентифікації.\n- **books(author_id)** [BTREE]: Прискорює вибірку всіх книг певного автора.\n- **loans(reader_id, returned_at)** [BTREE]: Дозволяє швидко знаходити активні (неповернені) книги конкретного читача.\n- **reviews(book_id)** [BTREE]: Прискорює агрегацію середнього рейтингу та отримання відгуків для конкретної книги.\n- *Примітка*: Запити для перевірки протермінованих книг повинні використовувати індекс по таблиці loans для поля due_date та перевірки returned_at IS NULL.\n- *Примітка*: Для частих пошуків за назвою книг варто розглянути створення повнотекстового індексу (GIN) в майбутньому."
+    }
+  },
+  "R2:team": {
+    "row": {
+      "id": "R2",
+      "system": "team",
+      "tables": 7,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 6,
+      "drafts": 1,
+      "stop_reason": "approved",
+      "llm_calls": 4,
+      "tokens": 10433,
+      "seconds": 19.53
+    },
+    "blind": {
+      "id": "R2",
+      "system": "team",
+      "request": "Інтернет-магазин електроніки: каталог товарів із категоріями, кошик покупця, оформлення замовлень із позиціями та облік оплат і доставки.",
+      "blind_report": "# Схема бази даних інтернет-магазину електроніки\nМодель охоплює каталог товарів з категоріями, управління кошиком користувача, оформлення замовлень разом із товарними позиціями, а також облік оплат та інформацію про доставку.\n\n## Таблиці\n### `categories`\nТаблиця для зберігання категорій товарів з можливістю ієрархічної структури.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `name`: `VARCHAR(255)` (NOT NULL)\n- `parent_id`: `BIGINT`\n- **FK**: `parent_id` -> `categories.id` (ON DELETE SET NULL)\n\n### `products`\nТаблиця товарів інтернет-магазину електроніки.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `category_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `price`: `NUMERIC(10,2)` (NOT NULL)\n- `stock_quantity`: `INTEGER` (NOT NULL)\n- **FK**: `category_id` -> `categories.id` (ON DELETE RESTRICT)\n\n### `carts`\nТаблиця кошика покупця для збереження вибраних товарів перед оформленням замовлення.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `user_id`: `BIGINT` (NOT NULL)\n- `product_id`: `BIGINT` (NOT NULL)\n- `quantity`: `INTEGER` (NOT NULL)\n- **FK**: `product_id` -> `products.id` (ON DELETE CASCADE)\n\n### `orders`\nТаблиця оформлених замовлень покупців.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `user_id`: `BIGINT` (NOT NULL)\n- `status`: `VARCHAR(50)` (NOT NULL)\n- `created_at`: `TIMESTAMP` (NOT NULL)\n\n### `order_items`\nТаблиця товарних позицій, що входять до конкретного замовлення.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `order_id`: `BIGINT` (NOT NULL)\n- `product_id`: `BIGINT` (NOT NULL)\n- `quantity`: `INTEGER` (NOT NULL)\n- `unit_price`: `NUMERIC(10,2)` (NOT NULL)\n- **FK**: `order_id` -> `orders.id` (ON DELETE CASCADE)\n- **FK**: `product_id` -> `products.id` (ON DELETE RESTRICT)\n\n### `payments`\nТаблиця для обліку оплат за замовленнями.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `order_id`: `BIGINT` (NOT NULL)\n- `amount`: `NUMERIC(10,2)` (NOT NULL)\n- `payment_status`: `VARCHAR(50)` (NOT NULL)\n- `paid_at`: `TIMESTAMP`\n- **FK**: `order_id` -> `orders.id` (ON DELETE RESTRICT)\n\n### `shipments`\nТаблиця обліку доставки замовлень.\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `order_id`: `BIGINT` (NOT NULL)\n- `tracking_number`: `VARCHAR(100)` (UNIQUE)\n- `shipping_status`: `VARCHAR(50)` (NOT NULL)\n- `delivery_address`: `TEXT` (NOT NULL)\n- **FK**: `order_id` -> `orders.id` (ON DELETE RESTRICT)\n\n## Припущення\n- Таблиця користувачів (users) винесена за межі даної схеми, тому зв'язки з користувачами реалізовані лише через поле user_id без зовнішнього ключа.\n- Ціна товару в замовленні (unit_price) фіксується окремо в order_items на момент оформлення замовлення, щоб уникнути впливу майбутніх змін цін у каталозі.\n- Оплата і доставка можуть мати зв'язок один-до-багатьох або один-до-одного залежно від процесу; тут прийнято відношення по одному запису на замовлення умовно.\n- Кошик зберігається в базі даних для зареєстрованих користувачів, а не тільки в сесії.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема спроєктована якісно, повністю відповідає вимогам третьої нормальної форми (3NF) та правила Бойса-Кодда (BCNF). Відсутні зайві дублювання, транзитивні або часткові залежності, атомарність даних дотримана.\n\n## Рекомендації щодо індексів\n- **products(category_id)** [BTREE]: Індекс прискорює вибірку та фільтрацію товарів за певною категорією каталогу.\n- **carts(user_id)** [BTREE]: Індекс оптимізує швидкий пошук товарів у кошику конкретного користувача.\n- **orders(user_id, created_at)** [BTREE]: Композитний індекс прискорює пошук історії замовлень користувача із сортуванням за датою створення.\n- **order_items(order_id)** [BTREE]: Індекс забезпечує ефективне з'єднання замовлень із їхніми товарними позиціями.\n- **payments(order_id)** [BTREE]: Індекс прискорює перевірку статусу та пошук інформації про оплату за ідентифікатором замовлення.\n- **shipments(order_id)** [BTREE]: Індекс оптимізує зв'язок замовлення з його параметрами та статусом доставки.\n- *Примітка*: Часті операції оновлення кошика (carts) можуть спричиняти накладні витрати на підтримку індексів для активних користувачів.\n- *Примітка*: Фільтрація товарів за ціною та характеристиками в таблиці products вимагатиме додаткових індексів, якщо обсяг каталогу суттєво зросте.\n- *Примітка*: Таблиця orders може стати вузьким місцем при аналітичних запитах; для великих обсягів даних варто розглянути партиціонування за датою created_at."
+    }
+  },
+  "R2:solo": {
+    "row": {
+      "id": "R2",
+      "system": "solo",
+      "tables": 8,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 4,
+      "drafts": 1,
+      "stop_reason": "single call",
+      "llm_calls": 1,
+      "tokens": 3669,
+      "seconds": 15.02
+    },
+    "blind": {
+      "id": "R2",
+      "system": "solo",
+      "request": "Інтернет-магазин електроніки: каталог товарів із категоріями, кошик покупця, оформлення замовлень із позиціями та облік оплат і доставки.",
+      "blind_report": "# База даних інтернет-магазину електроніки\nСхема охоплює управління каталогом товарів, категоріями, кошиком користувача, оформленням замовлень з позиціями, а також облік оплат та доставки.\n\n## Таблиці\n### `users`\nОблікові записи покупців та адміністраторів магазину.\n- `user_id`: `BIGINT` (PK, NOT NULL)\n- `email`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `password_hash`: `VARCHAR(255)` (NOT NULL)\n- `created_at`: `TIMESTAMP` (NOT NULL)\n\n### `categories`\nІєрархічні категорії товарів електроніки.\n- `category_id`: `BIGINT` (PK, NOT NULL)\n- `parent_category_id`: `BIGINT`\n- `name`: `VARCHAR(100)` (NOT NULL)\n- **FK**: `parent_category_id` -> `categories.category_id` (ON DELETE SET NULL)\n\n### `products`\nКаталог товарів електроніки з ціною та залишком на складі.\n- `product_id`: `BIGINT` (PK, NOT NULL)\n- `category_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `price`: `NUMERIC(10, 2)` (NOT NULL)\n- `stock_quantity`: `INTEGER` (NOT NULL)\n- **FK**: `category_id` -> `categories.category_id` (ON DELETE RESTRICT)\n\n### `cart_items`\nТовари, які користувачі додали до своїх кошиків.\n- `cart_item_id`: `BIGINT` (PK, NOT NULL)\n- `user_id`: `BIGINT` (NOT NULL)\n- `product_id`: `BIGINT` (NOT NULL)\n- `quantity`: `INTEGER` (NOT NULL)\n- **FK**: `user_id` -> `users.user_id` (ON DELETE CASCADE)\n- **FK**: `product_id` -> `products.product_id` (ON DELETE CASCADE)\n\n### `orders`\nОформлені замовлення покупців із загальною сумою та статусом.\n- `order_id`: `BIGINT` (PK, NOT NULL)\n- `user_id`: `BIGINT` (NOT NULL)\n- `status`: `VARCHAR(50)` (NOT NULL)\n- `total_amount`: `NUMERIC(10, 2)` (NOT NULL)\n- `created_at`: `TIMESTAMP` (NOT NULL)\n- **FK**: `user_id` -> `users.user_id` (ON DELETE RESTRICT)\n\n### `order_items`\nПозиції конкретного замовлення із фіксацією ціни на момент покупки.\n- `order_item_id`: `BIGINT` (PK, NOT NULL)\n- `order_id`: `BIGINT` (NOT NULL)\n- `product_id`: `BIGINT` (NOT NULL)\n- `quantity`: `INTEGER` (NOT NULL)\n- `unit_price`: `NUMERIC(10, 2)` (NOT NULL)\n- **FK**: `order_id` -> `orders.order_id` (ON DELETE CASCADE)\n- **FK**: `product_id` -> `products.product_id` (ON DELETE RESTRICT)\n\n### `payments`\nОблік оплат за замовленнями.\n- `payment_id`: `BIGINT` (PK, NOT NULL)\n- `order_id`: `BIGINT` (NOT NULL)\n- `amount`: `NUMERIC(10, 2)` (NOT NULL)\n- `status`: `VARCHAR(50)` (NOT NULL)\n- `paid_at`: `TIMESTAMP`\n- **FK**: `order_id` -> `orders.order_id` (ON DELETE RESTRICT)\n\n### `shipments`\nОблік доставки замовлень покупцю.\n- `shipment_id`: `BIGINT` (PK, NOT NULL)\n- `order_id`: `BIGINT` (NOT NULL)\n- `carrier`: `VARCHAR(100)` (NOT NULL)\n- `tracking_number`: `VARCHAR(100)` (UNIQUE, NOT NULL)\n- `status`: `VARCHAR(50)` (NOT NULL)\n- **FK**: `order_id` -> `orders.order_id` (ON DELETE RESTRICT)\n\n## Припущення\n- Один користувач має один постійний кошик, який очищається після оформлення замовлення.\n- Ціна товару у замовленні фіксується окремо від каталогу через можливі зміни цін у майбутньому.\n- Категорії можуть мати підкатегорії завдяки самопосилаючому зовнішньому ключу.\n- Допускається кілька транзакцій оплати на одне замовлення або часткові платежі.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема повністю відповідає вимогам третьої нормальної форми (3NF): немає транзитивних залежностей, складених ключів що призводять до часткових залежностей чи багатозначних атрибутів.\n\n## Рекомендації щодо індексів\n- **products(category_id)** [BTREE]: Пришвидшує вибірку та фільтрацію товарів за конкретною категорією в каталозі.\n- **cart_items(user_id)** [BTREE]: Забезпечує швидкий пошук вмісту кошика для поточного користувача.\n- **orders(user_id)** [BTREE]: Дозволяє ефективно формувати історію замовлень для кожного покупця.\n- **order_items(order_id)** [BTREE]: Оптимізує отримання всіх позицій та розрахунок загальної суми для замовлення.\n- *Примітка*: Для таблиці order_items варто слідкувати за зростанням обсягу даних та за необхідності налаштувати партиціонування за датою замовлення у майбутньому.\n- *Примітка*: Пошук у каталозі за назвою товару може потребувати повнотекстового індексу GIN на колоноку title таблиці products у разі великого асортименту."
+    }
+  },
+  "R3:team": {
+    "row": {
+      "id": "R3",
+      "system": "team",
+      "tables": 7,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 5,
+      "drafts": 1,
+      "stop_reason": "approved",
+      "llm_calls": 4,
+      "tokens": 10911,
+      "seconds": 20.03
+    },
+    "blind": {
+      "id": "R3",
+      "system": "team",
+      "request": "Платформа онлайн-курсів: викладачі створюють курси з модулями й уроками, студенти записуються на курси, здають завдання та отримують оцінки.",
+      "blind_report": "# Схема бази даних платформи онлайн-курсів\nЦя модель описує структури даних для платформи онлайн-навчання, включаючи управління користувачами (викладачами та студентами), курсами, модулями, уроками, записами на курси, завданнями та оцінками.\n\n## Таблиці\n### `users`\nЗберігає інформацію про всіх користувачів системи, таких як викладачі та студенти.\n- `user_id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `email`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `full_name`: `VARCHAR(255)` (NOT NULL)\n- `role`: `VARCHAR(50)` (NOT NULL)\n- `created_at`: `TIMESTAMP` (NOT NULL)\n\n### `courses`\nМістить інформацію про курси, створені викладачами.\n- `course_id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `description`: `TEXT`\n- `instructor_id`: `BIGINT` (NOT NULL)\n- `created_at`: `TIMESTAMP` (NOT NULL)\n- **FK**: `instructor_id` -> `users.user_id` (ON DELETE CASCADE)\n\n### `modules`\nМодулі, на які поділяються курси.\n- `module_id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `course_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `sequence_order`: `INTEGER` (NOT NULL)\n- **FK**: `course_id` -> `courses.course_id` (ON DELETE CASCADE)\n\n### `lessons`\nУроки всередині навчальних модулів.\n- `lesson_id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `module_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `content`: `TEXT`\n- `sequence_order`: `INTEGER` (NOT NULL)\n- **FK**: `module_id` -> `modules.module_id` (ON DELETE CASCADE)\n\n### `enrollments`\nЗв'язує студентів з курсами, на які вони записалися.\n- `enrollment_id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `student_id`: `BIGINT` (NOT NULL)\n- `course_id`: `BIGINT` (NOT NULL)\n- `enrolled_at`: `TIMESTAMP` (NOT NULL)\n- **FK**: `student_id` -> `users.user_id` (ON DELETE CASCADE)\n- **FK**: `course_id` -> `courses.course_id` (ON DELETE CASCADE)\n\n### `assignments`\nЗавдання, які призначаються в рамках уроків.\n- `assignment_id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `lesson_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `description`: `TEXT`\n- `due_date`: `TIMESTAMP`\n- **FK**: `lesson_id` -> `lessons.lesson_id` (ON DELETE CASCADE)\n\n### `submissions`\nЗдані студентами роботи на завдання та їх оцінки.\n- `submission_id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `assignment_id`: `BIGINT` (NOT NULL)\n- `student_id`: `BIGINT` (NOT NULL)\n- `content`: `TEXT` (NOT NULL)\n- `submitted_at`: `TIMESTAMP` (NOT NULL)\n- `grade`: `INTEGER`\n- `feedback`: `TEXT`\n- **FK**: `assignment_id` -> `assignments.assignment_id` (ON DELETE CASCADE)\n- **FK**: `student_id` -> `users.user_id` (ON DELETE CASCADE)\n\n## Припущення\n- Користувачі зберігаються в одній таблиці users з текстовим полем role для розрізнення студентів та викладачів замість окремих таблиць.\n- Завдання прив'язані безпосередньо до уроків, а не до модулів чи курсів.\n- Оцінка та зворотний зв'язок є частиною таблиці submissions, що спрощує модель здачі робіт.\n- Немає окремої таблиці для статусів платежів, оскільки процес оплати курсів не був детально описаний у вимогах.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема бази даних добре структурована, повністю відповідає вимогам третьої нормальної форми (3NF) та правила Бойса-Кодда (BCNF). Усі таблиці мають правильні первинні та зовнішні ключі, відсутні складені ключі з частковими залежностями або транзитивні залежності між неключовими атрибутами.\n\n## Рекомендації щодо індексів\n- **courses(instructor_id)** [BTREE]: Прискорює пошук усіх курсів, створених певним викладачем.\n- **modules(course_id, sequence_order)** [BTREE]: Забезпечує ефективне сортування та вибірку модулів курсу в правильному порядку.\n- **lessons(module_id, sequence_order)** [BTREE]: Дозволяє швидко отримувати уроки конкретного модуля з урахуванням послідовності.\n- **enrollments(student_id, course_id)** [UNIQUE]: Гарантує унікальність запису студента на курс та оптимізує перевірку дублікатів.\n- **submissions(assignment_id, student_id)** [BTREE]: Допомагає викладачам швидко знаходити роботи конкретного студента для конкретного завдання.\n- *Примітка*: Таблиця submissions може швидко зростати за кількістю рядків, тому пошук неоцінених робіт вимагатиме ефективного індексування полів grade та assignment_id.\n- *Примітка*: Часті перевірки прав доступу за ролями вимагатимуть індексації поля role в таблиці users для швидкого фільтрування викладачів і студентів.\n- *Примітка*: Пошук курсів за назвою та повний текст уроків або описів курсів у майбутньому можуть вимагати повнотекстових індексів (GIN)."
+    }
+  },
+  "R3:solo": {
+    "row": {
+      "id": "R3",
+      "system": "solo",
+      "tables": 7,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 5,
+      "drafts": 1,
+      "stop_reason": "single call",
+      "llm_calls": 1,
+      "tokens": 3399,
+      "seconds": 11.78
+    },
+    "blind": {
+      "id": "R3",
+      "system": "solo",
+      "request": "Платформа онлайн-курсів: викладачі створюють курси з модулями й уроками, студенти записуються на курси, здають завдання та отримують оцінки.",
+      "blind_report": "# Онлайн-платформа курсів\nСхема бази даних для керування онлайн-курсами, модулями, уроками, студентами, реєстраціями та оцінками завдань.\n\n## Таблиці\n### `users`\nЗберігає інформацію про користувачів платформи (студентів та викладачів)\n- `user_id`: `BIGINT` (PK, NOT NULL)\n- `email`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `full_name`: `VARCHAR(255)` (NOT NULL)\n- `role`: `VARCHAR(50)` (NOT NULL)\n- `created_at`: `TIMESTAMP` (NOT NULL)\n\n### `courses`\nКурси, створені викладачами\n- `course_id`: `BIGINT` (PK, NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `description`: `TEXT`\n- `instructor_id`: `BIGINT` (NOT NULL)\n- `created_at`: `TIMESTAMP` (NOT NULL)\n- **FK**: `instructor_id` -> `users.user_id` (ON DELETE CASCADE)\n\n### `modules`\nМодулі всередині курсів\n- `module_id`: `BIGINT` (PK, NOT NULL)\n- `course_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `sequence_order`: `INTEGER` (NOT NULL)\n- **FK**: `course_id` -> `courses.course_id` (ON DELETE CASCADE)\n\n### `lessons`\nУроки всередині модулів\n- `lesson_id`: `BIGINT` (PK, NOT NULL)\n- `module_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `content`: `TEXT`\n- `sequence_order`: `INTEGER` (NOT NULL)\n- **FK**: `module_id` -> `modules.module_id` (ON DELETE CASCADE)\n\n### `enrollments`\nЗаписи студентів на курси\n- `enrollment_id`: `BIGINT` (PK, NOT NULL)\n- `student_id`: `BIGINT` (NOT NULL)\n- `course_id`: `BIGINT` (NOT NULL)\n- `enrolled_at`: `TIMESTAMP` (NOT NULL)\n- **FK**: `student_id` -> `users.user_id` (ON DELETE CASCADE)\n- **FK**: `course_id` -> `courses.course_id` (ON DELETE CASCADE)\n\n### `assignments`\nЗавдання до уроків\n- `assignment_id`: `BIGINT` (PK, NOT NULL)\n- `lesson_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `description`: `TEXT`\n- **FK**: `lesson_id` -> `lessons.lesson_id` (ON DELETE CASCADE)\n\n### `submissions`\nЗдані студентами завдання та їх оцінки\n- `submission_id`: `BIGINT` (PK, NOT NULL)\n- `assignment_id`: `BIGINT` (NOT NULL)\n- `student_id`: `BIGINT` (NOT NULL)\n- `submitted_at`: `TIMESTAMP` (NOT NULL)\n- `grade`: `INTEGER`\n- `feedback`: `TEXT`\n- **FK**: `assignment_id` -> `assignments.assignment_id` (ON DELETE CASCADE)\n- **FK**: `student_id` -> `users.user_id` (ON DELETE CASCADE)\n\n## Припущення\n- Користувачі можуть бути як студентами, так і викладачами, тому ролі зберігаються в одному полі таблиці users.\n- Один курс містить кілька модулів, а кожен модуль містить кілька уроків.\n- Студент може записуватися на багато курсів, а на один курс можуть записуватися багато студентів через таблицю enrollment.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема повністю відповідає вимогам третьої нормальної форми (3NF). Усі таблиці мають первинні ключі, відсутні транзитивні залежності та дублювання даних.\n\n## Рекомендації щодо індексів\n- **courses(instructor_id)** [BTREE]: Пришвидшує пошук усіх курсів, створених конкретним викладачем.\n- **modules(course_id, sequence_order)** [BTREE]: Допомагає швидко витягувати модулі курсу у правильній послідовності.\n- **lessons(module_id, sequence_order)** [BTREE]: Оптимізує отримання списку уроків всередині модуля за порядком.\n- **enrollments(student_id, course_id)** [UNIQUE]: Запобігає дублюванню записів одного студента на той самий курс та пришвидшує перевірку участі.\n- **submissions(student_id, assignment_id)** [BTREE]: Дозволяє викладачам та студентам швидко знаходити здані роботи за конкретним завданням чи студентом.\n- *Примітка*: Для таблиці submissions може знадобитися партиціонування за часом (submitted_at) при значному зростанні кількості зданих робіт.\n- *Примітка*: Пошук за текстом контенту уроків та завдань можна оптимізувати через повнотекстовий індекс (GIN) у майбутньому."
+    }
+  },
+  "R4:team": {
+    "row": {
+      "id": "R4",
+      "system": "team",
+      "tables": 5,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 4,
+      "drafts": 1,
+      "stop_reason": "approved",
+      "llm_calls": 4,
+      "tokens": 7168,
+      "seconds": 10.39
+    },
+    "blind": {
+      "id": "R4",
+      "system": "team",
+      "request": "Медична клініка: пацієнти записуються на прийом до лікарів різних спеціальностей, лікарі ведуть електронні картки прийомів і виписують рецепти.",
+      "blind_report": "# Схема бази даних медичної клініки\nМодель охоплює облік пацієнтів, лікарів, їхніх спеціальностей, записів на прийом та виписаних рецептів.\n\n## Таблиці\n### `specialties`\nДовідник медичних спеціальностей лікарів\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `name`: `VARCHAR(100)` (UNIQUE, NOT NULL)\n\n### `doctors`\nІнформація про лікарів клініки\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `first_name`: `VARCHAR(50)` (NOT NULL)\n- `last_name`: `VARCHAR(50)` (NOT NULL)\n- `specialty_id`: `BIGINT` (NOT NULL)\n- **FK**: `specialty_id` -> `specialties.id` (ON DELETE RESTRICT)\n\n### `patients`\nІнформація про пацієнтів клініки\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `first_name`: `VARCHAR(50)` (NOT NULL)\n- `last_name`: `VARCHAR(50)` (NOT NULL)\n- `birth_date`: `DATE` (NOT NULL)\n- `phone`: `VARCHAR(20)` (UNIQUE, NOT NULL)\n\n### `appointments`\nЗаписи пацієнтів на прийом до лікарів та електронні картки прийомів\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `patient_id`: `BIGINT` (NOT NULL)\n- `doctor_id`: `BIGINT` (NOT NULL)\n- `appointment_time`: `TIMESTAMP` (NOT NULL)\n- `diagnosis`: `TEXT`\n- **FK**: `patient_id` -> `patients.id` (ON DELETE CASCADE)\n- **FK**: `doctor_id` -> `doctors.id` (ON DELETE RESTRICT)\n\n### `prescriptions`\nРецепти, виписані за результатами прийому\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `appointment_id`: `BIGINT` (NOT NULL)\n- `medication_name`: `VARCHAR(255)` (NOT NULL)\n- `dosage`: `VARCHAR(255)` (NOT NULL)\n- **FK**: `appointment_id` -> `appointments.id` (ON DELETE CASCADE)\n\n## Припущення\n- Лікар може мати лише одну основну спеціальність у цій моделі.\n- Електронна картка прийому об'єднана з сутністю запису на прийом для спрощення зв'язку з діагнозом.\n- На один прийом може бути виписано кілька медикаментів у таблиці рецептів.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема спроєктована якісно та повністю відповідає вимогам третьої нормальної форми (3NF) та BCNF. Відсутні неатомарні значення, часткові чи транзитивні залежності. Зв'язки між сутностями реалізовано коректно через первинні та зовнішні ключі.\n\n## Рекомендації щодо індексів\n- **doctors(specialty_id)** [BTREE]: Прискорює фільтрацію та пошук лікарів за певною медичною спеціальністю.\n- **appointments(doctor_id, appointment_time)** [BTREE]: Оптимізує перегляд розкладу лікаря та запобігає перетину часу записів на прийом.\n- **appointments(patient_id, appointment_time)** [BTREE]: Дозволяє швидко сформувати історію візитів та хронологію прийомів для конкретного пацієнта.\n- **prescriptions(appointment_id)** [BTREE]: Забезпечує швидкий пошук виписаних медикаментів за конкретним прийомом або електронною карткою.\n- *Примітка*: Таблиця appointments може створювати вузькі місця при пошуку вільних слотів для запису, якщо не індексувати комбінацію doctor_id та appointment_time.\n- *Примітка*: Пошук пацієнтів за прізвищем та ім'ям може вимагати додаткового індексу, оскільки у схемі унікальним є лише номер телефону.\n- *Примітка*: Аналітика діагнозів у таблиці appointments вимагатиме повнотекстового пошуку або окремих індексів при зростанні обсягу даних."
+    }
+  },
+  "R4:solo": {
+    "row": {
+      "id": "R4",
+      "system": "solo",
+      "tables": 6,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 4,
+      "drafts": 1,
+      "stop_reason": "single call",
+      "llm_calls": 1,
+      "tokens": 2823,
+      "seconds": 6.84
+    },
+    "blind": {
+      "id": "R4",
+      "system": "solo",
+      "request": "Медична клініка: пацієнти записуються на прийом до лікарів різних спеціальностей, лікарі ведуть електронні картки прийомів і виписують рецепти.",
+      "blind_report": "# Медична клініка\nСхема бази даних для управління пацієнтами, записами на прийом до лікарів, електронними медичними картками та рецептами.\n\n## Таблиці\n### `patients`\nЗберігає інформацію про пацієнтів клініки.\n- `patient_id`: `BIGINT` (PK, NOT NULL)\n- `first_name`: `VARCHAR(100)` (NOT NULL)\n- `last_name`: `VARCHAR(100)` (NOT NULL)\n- `date_of_birth`: `DATE` (NOT NULL)\n- `phone`: `VARCHAR(30)` (UNIQUE, NOT NULL)\n\n### `specialties`\nДовідник медичних спеціальностей лікарів.\n- `specialty_id`: `BIGINT` (PK, NOT NULL)\n- `name`: `VARCHAR(100)` (UNIQUE, NOT NULL)\n\n### `doctors`\nЗберігає інформацію про лікарів та їхню спеціальність.\n- `doctor_id`: `BIGINT` (PK, NOT NULL)\n- `specialty_id`: `BIGINT` (NOT NULL)\n- `first_name`: `VARCHAR(100)` (NOT NULL)\n- `last_name`: `VARCHAR(100)` (NOT NULL)\n- `email`: `VARCHAR(150)` (UNIQUE, NOT NULL)\n- **FK**: `specialty_id` -> `specialties.specialty_id` (ON DELETE RESTRICT)\n\n### `appointments`\nЗаписи пацієнтів на прийом до лікарів.\n- `appointment_id`: `BIGINT` (PK, NOT NULL)\n- `patient_id`: `BIGINT` (NOT NULL)\n- `doctor_id`: `BIGINT` (NOT NULL)\n- `appointment_time`: `TIMESTAMP` (NOT NULL)\n- `status`: `VARCHAR(50)` (NOT NULL)\n- **FK**: `patient_id` -> `patients.patient_id` (ON DELETE CASCADE)\n- **FK**: `doctor_id` -> `doctors.doctor_id` (ON DELETE RESTRICT)\n\n### `medical_records`\nЕлектронні картки прийомів, що містять діагноз та призначення.\n- `record_id`: `BIGINT` (PK, NOT NULL)\n- `appointment_id`: `BIGINT` (UNIQUE, NOT NULL)\n- `diagnosis`: `TEXT` (NOT NULL)\n- `notes`: `TEXT`\n- **FK**: `appointment_id` -> `appointments.appointment_id` (ON DELETE CASCADE)\n\n### `prescriptions`\nРецепти на ліки, виписані під час медичного огляду.\n- `prescription_id`: `BIGINT` (PK, NOT NULL)\n- `record_id`: `BIGINT` (NOT NULL)\n- `medication_name`: `VARCHAR(150)` (NOT NULL)\n- `dosage`: `VARCHAR(100)` (NOT NULL)\n- `valid_until`: `DATE` (NOT NULL)\n- **FK**: `record_id` -> `medical_records.record_id` (ON DELETE CASCADE)\n\n## Припущення\n- Один пацієнт може мати багато записів на прийом.\n- Один лікар має одну основну спеціальність, але спеціальність може належати багатьом лікарям.\n- Один запис на прийом відповідає рівно одній електронній медичній картці.\n- В одному медичному записі може бути виписано кілька рецептів на різні медикаменти.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема повністю відповідає вимогам нормалізації до рівня 3NF/BCNF. Усі таблиці мають первинні ключі, відсутні транзитивні залежності чи складені ключі з частковими залежностями.\n\n## Рекомендації щодо індексів\n- **appointments(doctor_id, appointment_time)** [BTREE]: Оптимізація пошуку розкладу конкретного лікаря за часом прийому.\n- **appointments(patient_id)** [BTREE]: Швидкий пошук усіх записів та історії відвідувань для конкретного пацієнта.\n- **doctors(specialty_id)** [BTREE]: Швидка фільтрація лікарів за певною медичною спеціальністю під час запису.\n- **prescriptions(record_id)** [BTREE]: Швидке отримання всіх рецептів, виписаних у рамках конкретного медичного прийому.\n- *Примітка*: Часові інтервали прийомів в таблиці appointments можуть потребувати додаткової перевірки на перетин для уникнення подвійного запису на один час.\n- *Примітка*: Таблиця appointments з часом може стати великою, тому в майбутньому варто розглянути її партиціювання за датою (appointment_time)."
+    }
+  },
+  "R5:team": {
+    "row": {
+      "id": "R5",
+      "system": "team",
+      "tables": 6,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 4,
+      "drafts": 1,
+      "stop_reason": "approved",
+      "llm_calls": 4,
+      "tokens": 8446,
+      "seconds": 43.85
+    },
+    "blind": {
+      "id": "R5",
+      "system": "team",
+      "request": "Сервіс бронювання переговорних кімнат в офісі: співробітники бронюють кімнати з певним обладнанням на часові слоти, можуть запрошувати учасників і скасовувати бронювання.",
+      "blind_report": "# Схема бази даних сервісу бронювання переговорних кімнат\nДоменне рішення для керування офісними переговорними кімнатами, обладнанням, бронюваннями та учасниками зустрічей.\n\n## Таблиці\n### `rooms`\nЗберігає інформацію про переговорні кімнати в офісі\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `name`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `capacity`: `INTEGER` (NOT NULL)\n- `location`: `VARCHAR(255)` (NOT NULL)\n\n### `equipment`\nДовідник можливого обладнання для переговорних кімнат\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `name`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `description`: `TEXT`\n\n### `room_equipment`\nЗв'язує переговорні кімнати з доступним у них обладнанням\n- `room_id`: `BIGINT` (PK, NOT NULL)\n- `equipment_id`: `BIGINT` (PK, NOT NULL)\n- `quantity`: `INTEGER` (NOT NULL)\n- **FK**: `room_id` -> `rooms.id` (ON DELETE CASCADE)\n- **FK**: `equipment_id` -> `equipment.id` (ON DELETE CASCADE)\n\n### `users`\nСпівробітники компанії, які можуть бронювати кімнати та бути учасниками\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `email`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `full_name`: `VARCHAR(255)` (NOT NULL)\n\n### `bookings`\nЗаписи про бронювання кімнат на часові слоти співробітниками\n- `id`: `BIGINT` (PK, UNIQUE, NOT NULL)\n- `room_id`: `BIGINT` (NOT NULL)\n- `user_id`: `BIGINT` (NOT NULL)\n- `title`: `VARCHAR(255)` (NOT NULL)\n- `start_time`: `TIMESTAMP` (NOT NULL)\n- `end_time`: `TIMESTAMP` (NOT NULL)\n- `status`: `VARCHAR(50)` (NOT NULL)\n- **FK**: `room_id` -> `rooms.id` (ON DELETE RESTRICT)\n- **FK**: `user_id` -> `users.id` (ON DELETE RESTRICT)\n\n### `booking_participants`\nСписок запрошених учасників до кожного бронювання\n- `booking_id`: `BIGINT` (PK, NOT NULL)\n- `user_id`: `BIGINT` (PK, NOT NULL)\n- `attendance_status`: `VARCHAR(50)` (NOT NULL)\n- **FK**: `booking_id` -> `bookings.id` (ON DELETE CASCADE)\n- **FK**: `user_id` -> `users.id` (ON DELETE CASCADE)\n\n## Припущення\n- Скасування бронювання реалізується через зміну статусу в таблиці bookings (наприклад, 'cancelled'), а не видаленням запису.\n- Учасники бронювання додаються з таблиці користувачів, статуси участі та бронювання зберігаються як рядки для спрощення.\n- Обладнання закріплене за кімнатами на постійній основі в таблиці room_equipment, окреме бронювання обладнання не вимагається бізнес-логікою.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема спроєктована дуже якісно, перебуває у третій нормальній формі (3NF) та потенціално у формі Бойса-Кодда (BCNF). Усі таблиці мають первинні ключі, відсутні складені ключі з транзитивними залежностями чи повторювані групи, а зв'язки багато-до-багатьох реалізовані через коректні проміжні таблиці.\n\n## Рекомендації щодо індексів\n- **bookings(room_id, start_time, end_time)** [BTREE]: Індекс оптимізує перевірку наявності перетинів часу бронювання для конкретної кімнати перед створенням нового запису.\n- **bookings(user_id)** [BTREE]: Індекс прискорює пошук усіх бронювань, створених конкретним користувачем.\n- **booking_participants(user_id)** [BTREE]: Індекс дозволяє швидко знаходити зустрічі, на які запрошено певного користувача (календар користувача).\n- **room_equipment(equipment_id)** [BTREE]: Індекс прискорює пошук кімнат, які оснащені певним типом обладнання.\n- *Примітка*: Перевірка перетинів часових інтервалів під час бронювання кімнат може викликати навантаження, якщо залучаються великі обсяги історичних даних; рекомендовано фільтрувати активні бронювання за статусом.\n- *Примітка*: Пошук вільних кімнат за місткістю та наявністю обладнання вимагатиме складних з'єднань між таблицями rooms, room_equipment та bookings.\n- *Примітка*: З часом таблиця bookings може суттєво зростати, що вимагатиме її партиціонування за діапазонами дат (start_time)."
+    }
+  },
+  "R5:solo": {
+    "row": {
+      "id": "R5",
+      "system": "solo",
+      "tables": 6,
+      "schema_issues": 0,
+      "norm_score": 5,
+      "norm_issues": 0,
+      "index_recs": 3,
+      "drafts": 1,
+      "stop_reason": "single call",
+      "llm_calls": 1,
+      "tokens": 2352,
+      "seconds": 12.03
+    },
+    "blind": {
+      "id": "R5",
+      "system": "solo",
+      "request": "Сервіс бронювання переговорних кімнат в офісі: співробітники бронюють кімнати з певним обладнанням на часові слоти, можуть запрошувати учасників і скасовувати бронювання.",
+      "blind_report": "# Office Meeting Room Booking System\nСистема для бронювання переговорних кімнат, керування обладнанням, запрошення учасників та обробки слотів часу.\n\n## Таблиці\n### `rooms`\nЗберігає інформацію про переговорні кімнати\n- `room_id`: `BIGINT` (PK, NOT NULL)\n- `room_name`: `VARCHAR(100)` (UNIQUE, NOT NULL)\n- `capacity`: `INTEGER` (NOT NULL)\n\n### `equipment`\nДовідник можливого обладнання в кімнатах\n- `equipment_id`: `BIGINT` (PK, NOT NULL)\n- `equipment_name`: `VARCHAR(100)` (UNIQUE, NOT NULL)\n\n### `room_equipment`\nЗв'язок між кімнатами та обладнанням, що в них встановлене\n- `room_id`: `BIGINT` (PK, NOT NULL)\n- `equipment_id`: `BIGINT` (PK, NOT NULL)\n- **FK**: `room_id` -> `rooms.room_id` (ON DELETE CASCADE)\n- **FK**: `equipment_id` -> `equipment.equipment_id` (ON DELETE CASCADE)\n\n### `users`\nСпівробітники компанії, які можуть бронювати кімнати\n- `user_id`: `BIGINT` (PK, NOT NULL)\n- `email`: `VARCHAR(255)` (UNIQUE, NOT NULL)\n- `full_name`: `VARCHAR(150)` (NOT NULL)\n\n### `bookings`\nОсновна інформація про бронювання кімнат на часові слоти\n- `booking_id`: `BIGINT` (PK, NOT NULL)\n- `room_id`: `BIGINT` (NOT NULL)\n- `organizer_id`: `BIGINT` (NOT NULL)\n- `start_time`: `TIMESTAMP` (NOT NULL)\n- `end_time`: `TIMESTAMP` (NOT NULL)\n- `status`: `VARCHAR(50)` (NOT NULL)\n- **FK**: `room_id` -> `rooms.room_id` (ON DELETE RESTRICT)\n- **FK**: `organizer_id` -> `users.user_id` (ON DELETE RESTRICT)\n\n### `booking_participants`\nСписок запрошених учасників на зустріч\n- `booking_id`: `BIGINT` (PK, NOT NULL)\n- `user_id`: `BIGINT` (PK, NOT NULL)\n- **FK**: `booking_id` -> `bookings.booking_id` (ON DELETE CASCADE)\n- **FK**: `user_id` -> `users.user_id` (ON DELETE CASCADE)\n\n## Припущення\n- Організатор зустрічі завжди є користувачем системи та зберігається в таблиці users.\n- Статус бронювання (status) може приймати значення на кшталт confirmed або cancelled.\n- Перевірка накладання часових слотів реалізується на рівні бізнес-логіки бази даних через Exclusion constraints або блокування.\n\n## Перевірка нормалізації (оцінка 5/5)\nСхема повністю відповідає вимогам 3NF/BCNF. Усі зв'язки багато-до-багатьох винесені в окремі проміжні таблиці, транзитивні залежності відсутні.\n\n## Рекомендації щодо індексів\n- **bookings(room_id, start_time, end_time)** [BTREE]: Оптимізація перевірки перетину часових слотів для конкретної кімнати.\n- **bookings(organizer_id)** [BTREE]: Швидкий пошук бронювань конкретного співробітника.\n- **booking_participants(user_id)** [BTREE]: Пошук усіх зустрічей, на які запрошено певного користувача.\n- *Примітка*: Для повного уникнення пересечень слотів часу в PostgreSQL рекомендується використати EXCLUDE USING gist (room_id WITH =, tstzrange(start_time, end_time) WITH &&).\n- *Примітка*: При високій частоті скасування бронювань статус можна індексувати або фільтрувати додатково."
+    }
+  }
+}

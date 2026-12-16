@@ -1,0 +1,52 @@
+[
+  {
+    "label": "SAMPLE_01",
+    "id": "R4",
+    "system": "solo"
+  },
+  {
+    "label": "SAMPLE_02",
+    "id": "R2",
+    "system": "solo"
+  },
+  {
+    "label": "SAMPLE_03",
+    "id": "R2",
+    "system": "team"
+  },
+  {
+    "label": "SAMPLE_04",
+    "id": "R5",
+    "system": "team"
+  },
+  {
+    "label": "SAMPLE_05",
+    "id": "R3",
+    "system": "solo"
+  },
+  {
+    "label": "SAMPLE_06",
+    "id": "R4",
+    "system": "team"
+  },
+  {
+    "label": "SAMPLE_07",
+    "id": "R5",
+    "system": "solo"
+  },
+  {
+    "label": "SAMPLE_08",
+    "id": "R3",
+    "system": "team"
+  },
+  {
+    "label": "SAMPLE_09",
+    "id": "R1",
+    "system": "team"
+  },
+  {
+    "label": "SAMPLE_10",
+    "id": "R1",
+    "system": "solo"
+  }
+]

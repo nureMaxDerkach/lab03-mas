@@ -1,0 +1,10 @@
+id,repeat,experts,experts_count,llm_calls,tokens,seconds
+C1,1,indexing_expert,1,3,1711,13.93
+C1,2,indexing_expert,1,3,2000,8.11
+C1,3,indexing_expert,1,3,2208,4.61
+C2,1,"indexing_expert,modeling_expert,normalization_expert",3,7,6899,25.5
+C2,2,"indexing_expert,modeling_expert,normalization_expert",3,10,12928,37.44
+C2,3,"indexing_expert,modeling_expert,normalization_expert",3,7,7548,19.33
+C3,1,"indexing_expert,modeling_expert,normalization_expert",3,7,8092,30.99
+C3,2,"indexing_expert,modeling_expert,normalization_expert",3,7,8355,21.7
+C3,3,"indexing_expert,modeling_expert,normalization_expert",3,7,8316,20.46
